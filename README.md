@@ -1,104 +1,73 @@
 # Murmur
 
-Murmur is a private, one-to-one messaging app for connecting people through direct conversations. The project brings together a responsive React client, an authenticated Express API, PostgreSQL persistence, and hosted image uploads.
+A private, one-to-one messaging app with profiles, online presence, and image attachments. It's a full-stack project built with React, Express, PostgreSQL, and Prisma, and tested with Vitest and Supertest.
 
-[Live Demo →](https://murmur-sable.vercel.app/)
+**[Live Demo](https://murmur-sable.vercel.app/)** · Use the guest login on the sign-in page to explore without creating an account.
 
-## About the Project
-
-Murmur was built as a hands-on full-stack project to explore what goes into building and deploying a complete messaging application from the ground up.
-
-Rather than focusing only on the chat interface, I wanted to build the surrounding systems that make a messaging app feel complete: authentication, user profiles, conversations, image uploads, presence, relational data, responsive layouts, and a production deployment.
-
-The project gave me an opportunity to work across the entire stack—from designing React interfaces and managing client state to building an authenticated Express API, modeling relationships with Prisma, handling media uploads, and connecting the application to a production PostgreSQL database.
-
-## Key Features
-
-- **Authentication** — Register, log in, log out, restore authenticated sessions, and access a configured guest/demo account.
-- **One-to-one messaging** — Start conversations with other users and exchange text messages.
-- **Image attachments** — Upload and display images directly within conversations.
-- **User profiles** — Browse users, view profiles, and start conversations from a user's profile.
-- **Profile editing** — Update usernames, display names, bios, avatars, and profile banners.
-- **Presence** — Track online status through periodic presence heartbeats and last-seen timestamps.
-- **Conversation ordering** — Keep the most recently active conversation at the top of the conversation list.
-- **Responsive UI** — Adapt the conversation, profile, and user interfaces for smaller screens and mobile viewports.
-- **Protected routes** — Restrict authenticated application areas while keeping authentication pages publicly accessible.
-
-## Tech Stack
-
-### Frontend
-
-- **React 19** — UI development
-- **Vite 8** — Development and production build tooling
-- **React Router** — Client-side routing and protected routes
-- **Tailwind CSS 4** — Styling and responsive layouts
-- **Zustand** — Client-side state management
-
-### Backend
-
-- **Node.js**
-- **Express 5** — REST API
-- **PostgreSQL** — Relational database
-- **Prisma** — ORM and database migrations
-- **Cloudinary** — Image storage and delivery
-
-## Libraries & Tools
-
-- **UI:** Base UI, shadcn component tooling, Lucide icons, Geist Variable font, `class-variance-authority`, `clsx`, and `tailwind-merge`.
-- **API and security:** `cors`, `cookie-parser`, `helmet`, `express-rate-limit`, `jsonwebtoken`, and `bcryptjs`.
-- **Uploads:** `multer` for multipart form handling and `file-type` for checking uploaded image contents.
-- **Database:** Prisma CLI and client, `@prisma/adapter-pg`, and `pg`.
-- **Development and tests:** ESLint, Prettier, Nodemon, Vitest, and Supertest.
-
-## Screenshots
-
-A look at Murmur's main features and responsive interface.
-
-### Authentication
-
-![Murmur login page](docs/screenshots/login-page.png)
-
-### Messaging
-
-The main messaging interface, including conversations, message history, and image attachments.
+> The API is hosted on Render, so if the app has been idle the first request can take up to a minute to wake up. After that it runs normally.
 
 ![Murmur messaging interface](docs/screenshots/home-messaging.png)
 
-### Profiles
+| Profile | Edit profile | Mobile |
+| --- | --- | --- |
+| ![Murmur profile](docs/screenshots/profile.png) | ![Murmur edit profile](docs/screenshots/edit-profile.png) | ![Murmur mobile interface](docs/screenshots/mobile-responsive.png) |
 
-Users can customize their profiles with avatars, banners, bios, and account information.
+<details>
+<summary>More screenshots</summary>
 
-| Profile | Edit Profile |
-|---|---|
-| ![Murmur profile](docs/screenshots/profile.png) | ![Murmur edit profile](docs/screenshots/edit-profile.png) |
+**Login**
 
-### Discovering Users
+![Murmur login page](docs/screenshots/login-page.png)
 
-Users can browse other accounts, view profiles, and start conversations.
+**Discovering users**
 
 ![Murmur people list and user profile](docs/screenshots/people-and-userprofile.png)
 
-### Responsive Design
+</details>
 
-Murmur adapts its interface for smaller screens and mobile viewports.
+> **Murmur was my first full-stack messaging project.** Its follow-up, [Cryptid Corner](https://github.com/PapaPlagues/Cryptid-Corner), builds on these ideas with real-time Socket.IO messaging, a social feed, and group chat.
 
-![Murmur mobile interface](docs/screenshots/mobile-responsive.png)
+## Features
 
-## How It Works
+- **Authentication:** register, log in, log out, restore sessions, or use the guest/demo account.
+- **Direct messaging:** start one-to-one conversations from the people list or a user's profile, and send text and image messages.
+- **Profiles:** edit your username, display name, bio, avatar, and profile banner.
+- **Presence:** online status and last-seen timestamps, driven by periodic heartbeats.
+- **Conversation list:** the most recently active conversation always sits at the top.
+- **Responsive UI:** layouts adapt for desktop and mobile.
+- **Protected routes:** authenticated areas are restricted, while the login and registration pages stay public.
 
-Murmur is split into a React frontend and an Express backend, with PostgreSQL handling persistent data and Cloudinary handling image storage.
+## Technical highlights
 
-### Architecture
+- **Cookie-based JWT authentication:** tokens live in HttpOnly cookies, so they can't be read by client-side JavaScript. Protected API routes identify the current user from the cookie, and CORS is configured to allow credentialed requests between the separately hosted client and API.
+- **API hardening:** the Express API uses Helmet, rate limiting, and bcrypt password hashing.
+- **Safe image uploads:** files are received in memory with `multer`, checked for their real file type with `file-type` rather than trusting the extension, and then uploaded to Cloudinary. Only the resulting URL is stored in the database.
+- **Relational data model:** users, conversations, messages, and profile data are modeled in Prisma, with changes tracked as migrations.
+- **Automated tests:** the backend has API integration tests written with Vitest and Supertest. They run against a separate PostgreSQL test database, and the test setup applies the Prisma migrations first.
+
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| Frontend | React 19, Vite, React Router, Tailwind CSS 4, Zustand |
+| UI | Base UI, shadcn component tooling, Lucide icons, Geist Variable font |
+| Backend | Node.js, Express 5, Prisma, PostgreSQL |
+| Security | `helmet`, `express-rate-limit`, `jsonwebtoken`, `bcryptjs`, `cors`, `cookie-parser` |
+| Uploads | `multer`, `file-type`, Cloudinary |
+| Testing and tooling | Vitest, Supertest, ESLint, Prettier, Nodemon |
+| Hosting | Vercel (client), Render (API), Neon (database), Cloudinary (images) |
+
+## Architecture
 
 ```text
 ┌─────────────────────┐
-│      React / Vite   │
+│    React / Vite     │
 │      Frontend       │
 │       Vercel        │
 └──────────┬──────────┘
            │
            │ HTTP
-           │ HttpOnly JWT Cookie
+           │ HttpOnly JWT cookie
            ▼
 ┌─────────────────────┐
 │     Express API     │
@@ -112,157 +81,100 @@ Murmur is split into a React frontend and an Express backend, with PostgreSQL ha
 └───────────┘ └────────────┘
 ```
 
-The React client communicates with the Express API over HTTP. Authentication uses JWTs stored in an HTTP-only cookie, allowing protected API routes to identify the current user without exposing the token to client-side JavaScript.
+- The React client talks to the Express API over HTTP. Authentication relies on the HttpOnly JWT cookie.
+- Prisma handles database access and migrations. PostgreSQL stores users, conversations, messages, profile information, and image URLs.
+- Presence uses periodic HTTP heartbeats and last-seen timestamps. Messaging currently goes through the REST API rather than a WebSocket connection (see [next steps](#known-limitations-and-next-steps)).
 
-Prisma handles database access and migrations, with PostgreSQL storing users, conversations, messages, profile information, and image URLs.
+## Run it locally
 
-For image uploads, the API receives the file in memory, validates its detected file type, and sends it to Cloudinary. The resulting URL is stored with the associated database record.
+**Requirements:** Node.js and npm, a PostgreSQL database for development, and a Cloudinary account for image uploads.
 
-Presence is handled through periodic HTTP heartbeats and last-seen timestamps. Messaging currently uses the REST API rather than a WebSocket connection.
+```sh
+# 1. Install dependencies
+cd client && npm install
+cd ../server && npm install
+```
 
-## Local Development
+```sh
+# 2. Create the env files
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
 
-### Requirements
+Fill in `server/.env`:
 
-- Node.js and npm
-- A PostgreSQL database for development
-- A Cloudinary account for message and profile image uploads
+```env
+DATABASE_URL=your_postgresql_connection_string
+JWT_SECRET=your_secret
+DEV_FRONTEND_URL=http://localhost:5173
 
-### Setup
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+```
 
-1. Install the client and server dependencies:
+`PORT` can be set to `3000` or omitted to use the server default. Then set the API URL in `client/.env`:
 
-   ```sh
-   cd client
-   npm install
-   cd ../server
-   npm install
-   ```
+```env
+VITE_API_URL=http://localhost:3000
+```
 
-2. Create `server/.env` from `server/.env.example`.
+```sh
+# 3. Apply the development migrations (from server/)
+npm run prisma:migrate
+```
 
-   Configure the following values:
+```sh
+# 4. Start both apps, each in its own terminal
+cd server && npm run dev    # http://localhost:3000
+cd client && npm run dev    # http://localhost:5173
+```
 
-   ```env
-   DATABASE_URL=your_postgresql_connection_string
-   JWT_SECRET=your_secret
-   DEV_FRONTEND_URL=http://localhost:5173
+On Windows PowerShell, copy the env files with `Copy-Item .env.example .env` from inside each folder.
 
-   CLOUDINARY_CLOUD_NAME=your_cloud_name
-   CLOUDINARY_API_KEY=your_api_key
-   CLOUDINARY_API_SECRET=your_api_secret
-   ```
+### Running the tests
 
-   `PORT` can be set to `3000` or omitted to use the server default.
-
-   On PowerShell, use:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-   instead of:
-
-   ```sh
-   cp .env.example .env
-   ```
-
-3. From the `server` directory, apply the development migrations:
-
-   ```sh
-   npm run prisma:migrate
-   ```
-
-4. Create `client/.env` from `client/.env.example` and set the local API URL:
-
-   ```env
-   VITE_API_URL=http://localhost:3000
-   ```
-
-5. Start the API and client in separate terminals:
-
-   ```sh
-   cd server
-   npm run dev
-   ```
-
-   ```sh
-   cd client
-   npm run dev
-   ```
-
-   Vite uses `http://localhost:5173`; the API defaults to `http://localhost:3000`.
-
-### Testing
-
-The backend test suite uses Vitest and Supertest.
-
-Configure `TEST_DATABASE_URL` in `server/.env` with a separate PostgreSQL test database, then run:
+Set `TEST_DATABASE_URL` in `server/.env` to a separate PostgreSQL database, then:
 
 ```sh
 cd server
 npm test
 ```
 
-The test setup applies the existing Prisma migrations to the test database before running the tests.
+The test setup applies the existing Prisma migrations to the test database before running the tests. To create a production client build, run `npm run build` from `client/`.
 
-To create a production client build:
-
-```sh
-cd client
-npm run build
-```
-
-## Production Deployment
-
-Murmur is deployed with:
+## Deployment
 
 | Service | Purpose |
-|---|---|
+| --- | --- |
 | **Vercel** | React frontend |
 | **Render** | Express API |
 | **Neon** | Production PostgreSQL |
 | **Cloudinary** | Image storage |
 
-The Vercel frontend uses `VITE_API_URL` to communicate with the deployed Express API. The Express API connects to Neon through `DATABASE_URL` and uses Cloudinary for uploaded images.
+- The Vercel frontend uses `VITE_API_URL` to reach the deployed API. The API connects to Neon through `DATABASE_URL` and uses Cloudinary for images.
+- The client includes a Vercel rewrite so React Router paths resolve on direct navigation and refresh.
+- Production migrations are applied with `npm run prisma:migrate:deploy`.
+- Secrets and credentials are stored in the hosting providers' environment variables and are never committed.
 
-The client includes a Vercel rewrite configuration so React Router routes resolve correctly when users navigate directly to or refresh application URLs.
+## What I learned
 
-Production database migrations are applied with:
+- Building a React app with reusable components, client-side routing, and shared state in Zustand.
+- Designing REST endpoints in Express and protecting them with cookie-based JWT authentication.
+- Modeling relational data and applying migrations with Prisma and PostgreSQL.
+- Validating multipart image uploads and integrating external media storage.
+- Handling CORS and credentialed requests between a separately hosted client and API.
+- Writing API integration tests with Vitest and Supertest.
+- Deploying and connecting a frontend, backend, database, and storage service in production.
 
-```sh
-npm run prisma:migrate:deploy
-```
+## Known limitations and next steps
 
-Production secrets and database credentials are stored in the hosting providers' environment variables and are not committed to the repository.
+- **No real-time delivery yet:** messages and presence use HTTP requests, not WebSockets. Real-time delivery is the main upgrade, and I've since built it in Cryptid Corner with Socket.IO.
+- **Messaging features:** read receipts, typing indicators, and delivery state.
+- **Scale:** message pagination and conversation history search.
+- **Group conversations:** group chats and membership controls.
 
-## What I Learned
+## License
 
-Building Murmur gave me hands-on experience across the full lifecycle of a web application.
-
-The project covers several practical full-stack concepts, including:
-
-- Building a React application with reusable components and client-side routing
-- Managing shared application state with Zustand
-- Building REST API endpoints with Express
-- Protecting API routes with cookie-based JWT authentication
-- Modeling relational data and applying migrations with Prisma and PostgreSQL
-- Validating multipart image uploads
-- Integrating Cloudinary for external media storage
-- Managing CORS and credentialed requests between a separately hosted client and API
-- Building responsive layouts for desktop and mobile
-- Writing API and integration tests with Vitest and Supertest
-- Deploying and connecting a frontend, backend, database, and external storage service in production
-
-## Future Improvements
-
-Some areas I would explore in a future version:
-
-- Add WebSocket-based delivery for new messages and presence updates
-- Add read receipts, typing indicators, and delivery state
-- Add message pagination and conversation history search
-- Add group conversations and controls for managing conversation membership
-
----
-
+Released under the [MIT License](LICENSE).
 **Murmur** is a project focused on learning by building—taking a feature from the UI all the way through the API, database, external services, and production deployment.
